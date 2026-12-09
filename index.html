@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WATCH HOUR — Cinema Without Boundaries</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SHOCKING CINEMA PALETTE
+       ========================================================================== */
+    :root {
+      --bg-void: #050507;
+      --bg-surface: #0e0f14;
+      --bg-card: #161822;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a6b8;
+      
+      /* Dynamic Thrill Accents (Mutated via JS) */
+      --accent-primary: #ff1e56;      /* Electric Crimson */
+      --accent-secondary: #00f5d4;    /* Cyber Cyan */
+      --ambient-glow: rgba(255, 30, 86, 0.28);
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-display: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: radial-gradient(circle at 75% 20%, var(--ambient-glow), transparent 55%),
+                  var(--bg-void);
+      transition: background 0.8s var(--ease-out-expo);
+      min-height: 100vh;
+    }
+
+    /* Subtle Film Grain Overlay for Tactile Cinema Feel */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* ==========================================================================
+       2. GLASSMORPHIC NAVIGATION
+       ========================================================================== */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 1.25rem 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease, padding 0.4s ease;
+    }
+
+    header.scrolled {
+      background: rgba(5, 5, 7, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.9rem 4%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 900;
+      font-size: 1.55rem;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-pulse {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 16px var(--accent-primary);
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: color 0.25s ease;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, background 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      padding: 0.65rem 1.2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-thrill {
+      background: var(--accent-primary);
+      color: #fff;
+      padding: 0.7rem 1.4rem;
+      box-shadow: 0 8px 25px -4px var(--ambient-glow);
+    }
+
+    .btn-thrill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px -2px var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       3. HERO SHOWCASE (NETFLIX SCALE + PRIME METADATA + SHOCK PARALLAX)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: 7rem 4% 4rem;
+      overflow: hidden;
+    }
+
+    .hero-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-size: cover;
+      background-position: center 20%;
+      transition: opacity 0.8s ease, transform 8s ease-out;
+      transform: scale(1.04);
+      filter: brightness(0.55) contrast(1.15);
+    }
+
+    .hero-backdrop::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, var(--bg-void) 12%, rgba(5, 5, 7, 0.65) 55%, rgba(5, 5, 7, 0.15) 100%),
+        linear-gradient(0deg, var(--bg-void) 4%, transparent 45%);
+    }
+
+    .hero-content {
+      max-width: 650px;
+      z-index: 2;
+      animation: heroReveal 1s var(--ease-out-expo) forwards;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .badge-live {
+      background: var(--accent-primary);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    .badge-tech {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      color: var(--accent-secondary);
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.1rem;
+      text-transform: uppercase;
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .match-score {
+      color: #46d369;
+      font-weight: 800;
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: #d4d8e8;
+      margin-bottom: 2rem;
+      max-width: 560px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .hero-cta-group .btn {
+      padding: 0.95rem 1.9rem;
+      font-size: 1rem;
+    }
+
+    /* Hero Switcher Thumbnails (Right Side Interactive Dock) */
+    .hero-dock {
+      position: absolute;
+      right: 4%;
+      bottom: 12%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      z-index: 5;
+    }
+
+    .dock-item {
+      width: 220px;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(14, 15, 20, 0.68);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: all 0.35s var(--ease-out-expo);
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .dock-item:hover, .dock-item.active {
+      transform: translateX(-10px);
+      border-color: var(--accent-primary);
+      background: rgba(25, 27, 38, 0.9);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .dock-item small {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-secondary);
+      margin-bottom: 0.2rem;
+    }
+
+    .dock-item strong {
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    /* ==========================================================================
+       4. CONTENT ROWS & 3D KINETIC POSTER CARDS
+       ========================================================================== */
+    .catalog-section {
+      padding: 1.5rem 4% 3.5rem;
+      position: relative;
+      z-index: 3;
+    }
+
+    .row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+    }
+
+    .row-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .row-title span {
+      color: var(--accent-primary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .carousel-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.4rem;
+      perspective: 1200px;
+    }
+
+    .media-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card);
+      aspect-ratio: 2 / 3;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.4s ease;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .media-card:hover {
+      box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.85),
+                  0 0 25px -5px var(--ambient-glow);
+      border-color: rgba(255, 255, 255, 0.28);
+      z-index: 10;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease-out-expo);
+    }
+
+    .media-card:hover img {
+      transform: scale(1.08);
+    }
+
+    /* Specular Glare Overlay controlled via JS */
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.22), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .media-card:hover .card-glare {
+      opacity: 1;
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(5, 5, 7, 0.96) 8%, rgba(5, 5, 7, 0.35) 55%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.25rem;
+      opacity: 0.92;
+      transition: opacity 0.3s ease;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      background: rgba(5, 5, 7, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-secondary);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       5. SHOCKVALUE: INTERACTIVE PRICING & MEMBERSHIP TIERS
+       ========================================================================== */
+    .membership-banner {
+      margin: 2rem 4% 5rem;
+      padding: 3.5rem;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(22, 24, 34, 0.9), rgba(10, 11, 16, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .membership-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, var(--accent-primary), transparent 70%);
+      opacity: 0.18;
+      filter: blur(40px);
+    }
+
+    .membership-banner h2 {
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 900;
+      margin-bottom: 0.85rem;
+    }
+
+    .membership-banner p {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .email-capture {
+      display: flex;
+      gap: 0.75rem;
+      max-width: 480px;
+    }
+
+    .email-capture input {
+      flex: 1;
+      padding: 0.95rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(5, 5, 7, 0.75);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .email-capture input:focus {
+      border-color: var(--accent-secondary);
+    }
+
+    .perks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .perk-box {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 1.2rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .perk-box strong {
+      display: block;
+      color: var(--accent-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .perk-box span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       6. CINEMATIC TRAILER LIGHTBOX MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 2, 4, 0.88);
+      backdrop-filter: blur(16px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 860px;
+      background: var(--bg-surface);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.45s var(--ease-out-expo);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .video-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.55;
+      animation: slowZoom 14s infinite alternate ease-in-out;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.7);
+      animation: sonicPulse 1.8s infinite;
+    }
+
+    .modal-body {
+      padding: 1.75rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* ==========================================================================
+       7. KEYFRAME ANIMATIONS & RESPONSIVE RULES
+       ========================================================================== */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+
+    @keyframes heroReveal {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slowZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    @keyframes sonicPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.7); }
+      70% { box-shadow: 0 0 0 24px rgba(255, 30, 86, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0); }
+    }
+
+    @media (max-width: 960px) {
+      .hero-dock { display: none; }
+      .membership-banner { grid-template-columns: 1fr; padding: 2rem; }
+      nav ul { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="film-grain"></div>
+
+  <!-- NAVIGATION -->
+  <header id="navbar">
+    <a href="#" class="brand">
+      <span class="brand-pulse"></span>
+      WATCH HOUR
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#trending" class="active">Premieres</a></li>
+        <li><a href="#originals">Hour Originals</a></li>
+        <li><a href="#membership">4K HDR+</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="openModal('Sign In to Watch Hour', 'Resume your 4K Dolby Atmos stream across any device.')">Sign In</button>
+      <button class="btn btn-thrill" onclick="document.getElementById('email-input').focus()">Start Free Hour</button>
+    </div>
+  </header>
+
+  <!-- DYNAMIC HERO SECTION -->
+  <section class="hero">
+    <div class="hero-backdrop" id="hero-bg"></div>
+
+    <div class="hero-content" id="hero-content">
+      <div class="badge-row">
+        <span class="badge-live" id="hero-badge">WORLD PREMIERE</span>
+        <span class="badge-tech">DOLBY VISION • ATMOS</span>
+      </div>
+      <h1 class="hero-title" id="hero-title">CHRONO SYNDICATE</h1>
+      <div class="hero-meta">
+        <span class="match-score" id="hero-match">99% Thrill Match</span>
+        <span>2026</span>
+        <span>•</span>
+        <span id="hero-duration">2h 18m</span>
+        <span>•</span>
+        <span>18+</span>
+      </div>
+      <p class="hero-desc" id="hero-desc">
+        When a rogue quantum architect steals sixty minutes from global timekeeping, one memory-wiped operative has a single Watch Hour to stop total temporal collapse.
+      </p>
+      <div class="hero-cta-group">
+        <button class="btn btn-thrill" id="hero-play-btn">
+          ▶ Watch Trailer
+        </button>
+        <button class="btn btn-ghost" id="hero-list-btn">
+          + Add to Watchlist
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Hero Spotlight Switcher -->
+    <div class="hero-dock" id="hero-dock"></div>
+  </section>
+
+  <!-- CATALOG ROW 1: TRENDING -->
+  <section class="catalog-section" id="trending">
+    <div class="row-header">
+      <h2 class="row-title">Pulse-Pounding Now <span>// Live Top Picks</span></h2>
+    </div>
+    <div class="carousel-track" id="trending-grid"></div>
+  </section>
+
+  <!-- CATALOG ROW 2: ORIGINALS -->
+  <section class="catalog-section" id="originals">
+    <div class="row-header">
+      <h2 class="row-title">Watch Hour Originals <span>// Uncut & Exclusive</span></h2>
+    </div>
+    <div class="carousel-track" id="originals-grid"></div>
+  </section>
+
+  <!-- CONVERSION / MEMBERSHIP SECTION -->
+  <section class="membership-banner" id="membership">
+    <div>
+      <h2>Every Second Hits Harder.</h2>
+      <p>
+        Zero buffering. True 120fps cinema mode. Dynamic ambient sync that transforms your screen into a private IMAX theater. Start your 30-day all-access pass today.
+      </p>
+      <form class="email-capture" onsubmit="handleSignup(event)">
+        <input type="email" id="email-input" placeholder="Enter your email for instant access..." required />
+        <button type="submit" class="btn btn-thrill">Unlock Now</button>
+      </form>
+    </div>
+    <div class="perks-grid">
+      <div class="perk-box">
+        <strong>4K Ultra Bitrate</strong>
+        <span>2x higher stream fidelity than standard platforms.</span>
+      </div>
+      <div class="perk-box">
+        <strong>Zero-Latency Sync</strong>
+        <span>Watch live premieres with friends down to the millisecond.</span>
+      </div>
+      <div class="perk-box">
+        <strong>Offline Vault</strong>
+        <span>Download entire seasons in seconds with smart compression.</span>
+      </div>
+      <div class="perk-box">
+        <strong>Cancel in 1 Click</strong>
+        <span>No contracts, no hidden fees, pure adrenaline.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE TRAILER MODAL -->
+  <div class="modal-backdrop" id="trailer-modal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="video-stage">
+        <button class="close-modal" onclick="closeModal()">✕</button>
+        <img id="modal-img" src="" alt="Preview" />
+        <div class="pulse-ring">▶</div>
+      </div>
+      <div class="modal-body">
+        <div>
+          <h3 id="modal-title" style="font-size: 1.4rem; margin-bottom: 0.35rem;">Title</h3>
+          <p id="modal-desc" style="color: var(--text-secondary); font-size: 0.92rem;">Description</p>
+        </div>
+        <button class="btn btn-thrill" onclick="closeModal()">Stream Full Movie</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CMS DATA LAYER (Structured for seamless Headless CMS / JSON API hydration)
+       ========================================================================== */
+    const HERO_SPOTLIGHTS = [
+      {
+        title: "CHRONO SYNDICATE",
+        badge: "WORLD PREMIERE",
+        match: "99% Thrill Match",
+        duration: "2h 18m",
+        accent: "#ff1e56",
+        glow: "rgba(255, 30, 86, 0.32)",
+        image: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=80",
+        desc: "When a rogue quantum architect steals sixty minutes from global timekeeping, one memory-wiped operative has a single Watch Hour to stop total temporal collapse."
+      },
+      {
+        title: "NEON ABYSS",
+        badge: "ORIGINAL SERIES",
+        match: "97% Thrill Match",
+        duration: "8 Episodes",
+        accent: "#00f5d4",
+        glow: "rgba(0, 245, 212, 0.28)",
+        image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80",
+        desc: "Six miles beneath the Pacific trench, a deep-sea salvage crew uncovers a bioluminescent structure broadcasting signals from forty years in the future."
+      },
+      {
+        title: "APEX VELOCITY",
+        badge: "IMAX ENHANCED",
+        match: "96% Thrill Match",
+        duration: "2h 04m",
+        accent: "#ff9f1c",
+        glow: "rgba(255, 159, 28, 0.30)",
+        image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=80",
+        desc: "An underground midnight street-racing circuit across Tokyo becomes a high-stakes extraction mission when an encrypted drive is hidden inside the winning prototype."
+      }
+    ];
+
+    const CATALOG_ITEMS = {
+      trending: [
+        { title: "VELVET VIPER", genre: "Cyber-Noir", rating: "98%", tag: "4K HDR", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80" },
+        { title: "SOLAR ECLIPSE", genre: "Sci-Fi Thriller", rating: "95%", tag: "ATMOS", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" },
+        { title: "GHOST PROTOCOL X", genre: "Espionage", rating: "94%", tag: "NEW", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=600&q=80" },
+        { title: "CRIMSON TIDEWAY", genre: "Survival", rating: "92%", tag: "TOP 10", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" }
+      ],
+      originals: [
+        { title: "THE GLASS ARCHITECT", genre: "Psychological", rating: "99%", tag: "ORIGINAL", img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80" },
+        { title: "ZERO KELVIN", genre: "Arctic Mystery", rating: "96%", tag: "ORIGINAL", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=600&q=80" },
+        { title: "SYNTHETIC HEART", genre: "Neo-Romance", rating: "93%", tag: "ORIGINAL", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80" },
+        { title: "OBSIDIAN CROWN", genre: "Dark Fantasy", rating: "97%", tag: "ORIGINAL", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" }
+      ]
+    };
+
+    /* ==========================================================================
+       HERO ENGINE & AMBIENT COLOR MUTATION
+       ========================================================================== */
+    let activeHeroIndex = 0;
+
+    function renderHero(index) {
+      activeHeroIndex = index;
+      const item = HERO_SPOTLIGHTS[index];
+
+      // Mutate global CSS variables for full-page ambient lighting shock
+      document.documentElement.style.setProperty('--accent-primary', item.accent);
+      document.documentElement.style.setProperty('--ambient-glow', item.glow);
+
+      const bg = document.getElementById('hero-bg');
+      bg.style.opacity = '0.2';
+      setTimeout(() => {
+        bg.style.backgroundImage = `url('${item.image}')`;
+        bg.style.opacity = '1';
+      }, 180);
+
+      document.getElementById('hero-badge').textContent = item.badge;
+      document.getElementById('hero-title').textContent = item.title;
+      document.getElementById('hero-match').textContent = item.match;
+      document.getElementById('hero-duration').textContent = item.duration;
+      document.getElementById('hero-desc').textContent = item.desc;
+
+      document.getElementById('hero-play-btn').onclick = () => openModal(item.title, item.desc, item.image);
+
+      // Update dock active state
+      document.querySelectorAll('.dock-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === index);
+      });
+    }
+
+    function initHeroDock() {
+      const dock = document.getElementById('hero-dock');
+      dock.innerHTML = HERO_SPOTLIGHTS.map((item, idx) => `
+        <button class="dock-item ${idx === 0 ? 'active' : ''}" onclick="renderHero(${idx})">
+          <small>${item.badge}</small>
+          <strong>${item.title}</strong>
+        </button>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       3D KINETIC POSTER CARDS WITH SPECULAR GLARE
+       ========================================================================== */
+    function renderCatalog(containerId, items) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map(item => `
+        <article class="media-card" onclick="openModal('${item.title}', '${item.genre} • ${item.rating} Audience Thrill Score', '${item.img}')">
+          <span class="card-tag">${item.tag}</span>
+          <img src="${item.img}" alt="${item.title}" loading="lazy" />
+          <div class="card-glare"></div>
+          <div class="card-overlay">
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-sub">
+              <span>${item.genre}</span>
+              <span style="color:#46d369; font-weight:700;">${item.rating}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      // Attach hardware-accelerated 3D tilt physics
+      container.querySelectorAll('.media-card').forEach(card => {
+        const glare = card.querySelector('.card-glare');
+
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+
+          const rotateX = ((y - centerY) / centerY) * -10;
+          const rotateY = ((x - centerX) / centerX) * 10;
+
+          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+          glare.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.28), transparent 65%)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+        });
+      });
+    }
+
+    /* ==========================================================================
+       INTERACTIVE CONTROLS & MODAL LOGIC
+       ========================================================================== */
+    function openModal(title, desc, imgSrc = HERO_SPOTLIGHTS[0].image) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-img').src = imgSrc;
+      document.getElementById('trailer-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('trailer-modal').classList.remove('open');
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const email = document.getElementById('email-input').value;
+      openModal('Welcome to Watch Hour', `Your 30-day 4K Ultra Pass has been reserved for ${email}.`);
+      e.target.reset();
+    }
+
+    // Watchlist toggle feedback
+    document.getElementById('hero-list-btn').addEventListener('click', function () {
+      const added = this.classList.toggle('added');
+      this.textContent = added ? '✓ In Your Watchlist' : '+ Add to Watchlist';
+      this.style.borderColor = added ? 'var(--accent-secondary)' : 'transparent';
+    });
+
+    // Navbar scroll glass effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Boot Application
+    initHeroDock();
+    renderHero(0);
+    renderCatalog('trending-grid', CATALOG_ITEMS.trending);
+    renderCatalog('originals-grid', CATALOG_ITEMS.originals);
+
+    // Auto-cycle hero spotlight every 9 seconds unless user interacts
+    setInterval(() => {
+      if (!document.getElementById('trailer-modal').classList.contains('open')) {
+        renderHero((activeHeroIndex + 1) % HERO_SPOTLIGHTS.length);
+      }
+    }, 9000);
+  </script>
+</body>
+</html>
